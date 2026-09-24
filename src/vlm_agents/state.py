@@ -10,6 +10,7 @@ from langgraph.graph.message import add_messages
 
 class CaptionState(TypedDict):
     image_id: str
+    class_name: str
     imagenet_image_path: str
     cad_image_path: str
     subject_label: str
@@ -28,10 +29,12 @@ class CaptionState(TypedDict):
     messages: Annotated[list, add_messages]
 
 
-def initial_state(image_id: str, imagenet_image_path: str, cad_image_path: str) -> CaptionState:
+def initial_state(image_id: str, imagenet_image_path: str, cad_image_path: str,
+                  class_name: str = "") -> CaptionState:
     """A zero-valued CaptionState with only the three input paths populated."""
     return {
         "image_id": image_id,
+        "class_name": class_name,
         "imagenet_image_path": imagenet_image_path,
         "cad_image_path": cad_image_path,
         "subject_label": "",

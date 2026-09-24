@@ -66,10 +66,10 @@ def agent_subject_identifier(state: CaptionState) -> CaptionState:
     """Agent 1: Subject Identification with Type System Prompt Framework"""
     result = get_agent().analyze_two_images(
         state["cad_image_path"], state["imagenet_image_path"],
-        prompts.subject_identifier(),
+        prompts.subject_identifier(class_name=state.get("class_name", "")),
     )
 
-    subject = "unknown"
+    subject = state.get("class_name", "").lower() or "unknown"
     category = "object"
     confidence = 0.5
 

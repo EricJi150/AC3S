@@ -56,6 +56,11 @@ def parse_args():
              "prompt_assignments_<split_id>.json and you merge them afterward "
              "with merge_prompt_assignments.py")
     parser.add_argument("--max_images", type=int, default=None)
+    parser.add_argument("--class_names", type=str,
+        default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                             "data", "imagenet_class_names.json"),
+        help="JSON mapping synset -> ImageNet class name, given to the subject agent as a "
+             "class hint. Pass an empty string to run without the hint.")
     return parser.parse_args()
 
 
@@ -94,7 +99,7 @@ def load_assignments(assignments_file):
     return {}
 
 
-def generate_split(args, synset, app, agent, imagenet_images, params, assignments, assignments_file):
+def generate_split(args, synset, class_name, app, agent, imagenet_images, params, assignments, assignments_file):
     """Run the workflow over this split, saving after every image."""
     for img_id, img_path, model_id, imagenet_idx, _seed in params:
         filename = f"{model_id}_{img_id}_00.png"
@@ -106,10 +111,12 @@ def generate_split(args, synset, app, agent, imagenet_images, params, assignment
             image_id=f"{model_id}_{img_id}",
             imagenet_image_path=imagenet_images[imagenet_idx],
             cad_image_path=img_path,
+            class_name=class_name,
         ))
 
         assignments[filename] = {
             "synset": synset,
+            "class_name": class_name,
             "model_id": model_id,
             "image_id": img_id,
             "imagenet_file": os.path.basename(imagenet_images[imagenet_idx]),
@@ -130,6 +137,11 @@ def main():
     if synsets is None or len(synsets) == 0:
         synsets = discover_synsets(args.data_path)
 
+    class_names = {}
+    if args.class_names:
+        with open(args.class_names) as f:
+            class_names = json.load(f)
+
     agent = VLMAgent(use_quantization=args.use_quantization)
     app = build_workflow(vlm=agent)
 
@@ -149,7 +161,8 @@ def main():
             assignments_file = os.path.join(output_dir, "prompt_assignments.json")
         assignments = load_assignments(assignments_file)
 
-        generate_split(args, synset, app, agent, imagenet_images, params, assignments, assignments_file)
+        generate_split(args, synset, class_names.get(synset, ""), app, agent,
+                       imagenet_images, params, assignments, assignments_file)
 
 
 if __name__ == "__main__":

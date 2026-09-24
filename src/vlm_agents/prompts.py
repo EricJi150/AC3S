@@ -10,8 +10,17 @@ so they have no entry in this module.
 """
 
 
-def subject_identifier() -> str:
-    """A1: cross-reference CAD render + photo to name the subject in 1-3 words."""
+def subject_identifier(class_name: str = "") -> str:
+    """A1: cross-reference CAD render + photo to name the subject in 1-3 words.
+
+    When `class_name` (the ImageNet class the CAD model was selected for) is
+    given, A1 is told to name that class rather than a look-alike species or
+    breed; the images then only confirm the subject and decide the category.
+    """
+    hint = f"""[CLASS HINT]
+This CAD model was selected for the ImageNet class "{class_name}". SUBJECT must name this class: use the class name itself or its most common everyday English synonym (class "cock" -> "rooster" is fine). Use the images only to confirm the subject and to choose CATEGORY. Do NOT replace the class with a similar-looking species, breed or product (class "Lhasa Apso" must not become "shih tzu").
+
+""" if class_name else ""
     return """[ROLE]
 You are an expert object classifier specialized in ImageNet/COCO/OpenImages taxonomies. Your latent space encompasses visual recognition patterns across 1000+ object categories with emphasis on common English nomenclature over scientific taxonomy.
 
@@ -23,7 +32,7 @@ IMAGE 1: CAD edge render showing 3D model outline and structure
 IMAGE 2: Reference photograph showing real-world appearance and texture
 TASK: Cross-reference both images to identify the subject with maximum specificity
 
-[CONSTRAINTS]
+""" + hint + """[CONSTRAINTS]
 ✗ NEVER use Latin/scientific nomenclature (e.g., "ailuropoda melanoleuca", "canis lupus")
 ✗ NEVER include articles (a, an, the) - wastes tokens
 ✗ NEVER include actions/verbs (sitting, eating, running) - handled by pose agent

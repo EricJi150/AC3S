@@ -32,6 +32,9 @@ Scripts live in `scripts/`. Run in following order:
 
 ```bash
 # 1. VLM-generated captions + negative prompts -> prompts/<synset>/prompt_assignments.json
+#    The subject agent receives the ImageNet class name of each synset as a hint
+#    (data/imagenet_class_names.json) so fine-grained classes are not replaced by
+#    look-alikes; pass --class_names "" to disable.
 python scripts/generate_text_prompts.py \
     --data_path /path/to/cad_renders --imagenet_path /path/to/imagenet --output_path prompts/
 
